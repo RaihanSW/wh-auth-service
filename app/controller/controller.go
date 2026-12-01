@@ -78,6 +78,7 @@ func (c *Controller) StartRoute() *http.Server {
 		r.Post("/register", c.authHandler.AuthRegister)
 		r.Post("/login", c.authHandler.AuthLogin)
 		r.Post("/logout", c.authHandler.AuthLogout)
+		r.Get("/list", c.authHandler.UserGetList)
 		r.Get("/{uid}", c.authHandler.UserGetByID)
 		r.Put("/{uid}", c.authHandler.UserUpdate)
 		r.Delete("/{uid}", c.authHandler.UserDelete)
@@ -87,7 +88,7 @@ func (c *Controller) StartRoute() *http.Server {
 	r.Route("/role", func(r chi.Router) {
 		r.Use(middleware.GetLogMiddleware(*c.cfg))
 		r.Post("/", c.roleHandler.RoleCreate)
-		r.Get("/", c.roleHandler.RoleGetAll)
+		r.Get("/list", c.roleHandler.RoleGetList)
 		r.Get("/{id}", c.roleHandler.RoleGetByID)
 		r.Put("/{id}", c.roleHandler.RoleUpdate)
 		r.Delete("/{id}", c.roleHandler.RoleDelete)

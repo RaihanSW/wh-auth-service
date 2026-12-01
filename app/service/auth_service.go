@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 	"wh-auth-service/app/model/entity"
 	"wh-auth-service/app/model/request"
 	"wh-auth-service/app/repository"
@@ -105,6 +106,15 @@ func (m *authServiceImpl) AuthLogout(ctx context.Context) (int, error) {
 	return http.StatusOK, nil
 }
 
+func (m *authServiceImpl) UserGetList(ctx context.Context) ([]entity.User, int, error) {
+	list, err := m.userRepo.GetUserList(ctx)
+	if err != nil {
+		return nil, http.StatusInternalServerError, fmt.Errorf("uc.UserGetList (GetUserList) : %v", err)
+	}
+
+	return list, http.StatusOK, nil
+}
+
 func (m *authServiceImpl) UserGetByID(ctx context.Context, uid string) (entity.User, int, error) {
 	user, err := m.userRepo.GetUserByUID(ctx, uid)
 	switch {
@@ -151,14 +161,16 @@ func (m *authServiceImpl) UserUpdate(ctx context.Context, uid string, req reques
 		password = util.HashSHA256(req.Password)
 	}
 
+	dateProcess := time.Now()
 	resultRows, err := m.userRepo.UpdateUserByUID(ctx, entity.User{
-		UID:       uid,
-		FirstName: req.FirstName,
-		LastName:  req.LastName,
-		Username:  req.Username,
-		Email:     req.Email,
-		RoleID:    req.RoleID,
-		Password:  password,
+		UID:         uid,
+		FirstName:   req.FirstName,
+		LastName:    req.LastName,
+		Username:    req.Username,
+		Email:       req.Email,
+		RoleID:      req.RoleID,
+		Password:    password,
+		DateProcess: &dateProcess,
 	})
 	if err != nil {
 		return http.StatusInternalServerError, fmt.Errorf("uc.UserUpdate (UpdateUserByUID) : %v", err)

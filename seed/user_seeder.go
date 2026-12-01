@@ -27,10 +27,11 @@ func init() {
 			for _, u := range users {
 				// uid di-generate oleh column DEFAULT di Postgres
 				_, err := db.ExecContext(ctx, `
-					INSERT INTO "User".users (first_name, last_name, username, email, role_id, password)
-					VALUES ($1, $2, $3, $4, $5, $6)
+					INSERT INTO "User".users
+						(first_name, last_name, username, email, role_id, password, created_by)
+					VALUES ($1, $2, $3, $4, $5, $6, $7)
 					ON CONFLICT (username) DO NOTHING
-				`, u.firstName, u.lastName, u.username, u.email, u.roleID, util.HashSHA256(u.password))
+				`, u.firstName, u.lastName, u.username, u.email, u.roleID, util.HashSHA256(u.password), "seeder")
 				if err != nil {
 					return err
 				}

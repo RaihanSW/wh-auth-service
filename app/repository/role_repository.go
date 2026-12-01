@@ -29,7 +29,7 @@ func (r *roleRepository) InsertRole(ctx context.Context, data entity.Role) (int,
 	defer cancel()
 
 	var id int
-	err := r.db.QueryRowContext(ctx, query.InsertRole, data.Name).Scan(&id)
+	err := r.db.QueryRowContext(ctx, query.InsertRole, data.Name, r.serviceName).Scan(&id)
 	if err != nil {
 		return 0, fmt.Errorf("repo.InsertRole (Scan): %w", err)
 	}
@@ -45,6 +45,11 @@ func (r *roleRepository) GetRoleByID(ctx context.Context, id int) (entity.Role, 
 	err := r.db.QueryRowContext(ctx, query.GetRoleByID, id).Scan(
 		&data.ID,
 		&data.Name,
+		&data.DateProcess,
+		&data.CreatedAt,
+		&data.CreatedBy,
+		&data.UpdatedAt,
+		&data.UpdatedBy,
 	)
 	if err != nil {
 		return entity.Role{}, fmt.Errorf("repo.GetRoleByID (Scan): %w", err)
@@ -53,26 +58,34 @@ func (r *roleRepository) GetRoleByID(ctx context.Context, id int) (entity.Role, 
 	return data, nil
 }
 
-func (r *roleRepository) GetAllRoles(ctx context.Context) ([]entity.Role, error) {
+func (r *roleRepository) GetRolesList(ctx context.Context) ([]entity.Role, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.timeout)
 	defer cancel()
 
-	rows, err := r.db.QueryContext(ctx, query.GetAllRoles)
+	rows, err := r.db.QueryContext(ctx, query.GetRolesList)
 	if err != nil {
-		return nil, fmt.Errorf("repo.GetAllRoles (QueryContext): %w", err)
+		return nil, fmt.Errorf("repo.GetRolesList (QueryContext): %w", err)
 	}
 	defer rows.Close()
 
 	var list []entity.Role
 	for rows.Next() {
 		var data entity.Role
-		if err := rows.Scan(&data.ID, &data.Name); err != nil {
-			return nil, fmt.Errorf("repo.GetAllRoles (Scan): %w", err)
+		if err := rows.Scan(
+			&data.ID,
+			&data.Name,
+			&data.DateProcess,
+			&data.CreatedAt,
+			&data.CreatedBy,
+			&data.UpdatedAt,
+			&data.UpdatedBy,
+		); err != nil {
+			return nil, fmt.Errorf("repo.GetRolesList (Scan): %w", err)
 		}
 		list = append(list, data)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("repo.GetAllRoles (Rows): %w", err)
+		return nil, fmt.Errorf("repo.GetRolesList (Rows): %w", err)
 	}
 
 	return list, nil
@@ -82,7 +95,7 @@ func (r *roleRepository) UpdateRoleByID(ctx context.Context, data entity.Role) (
 	ctx, cancel := context.WithTimeout(ctx, r.timeout)
 	defer cancel()
 
-	res, err := r.db.ExecContext(ctx, query.UpdateRoleByID, data.Name, data.ID)
+	res, err := r.db.ExecContext(ctx, query.UpdateRoleByID, data.Name, data.DateProcess, r.serviceName, data.ID)
 	if err != nil {
 		return 0, fmt.Errorf("repo.UpdateRoleByID (ExecContext): %w", err)
 	}

@@ -41,7 +41,7 @@ go run main.go -env local seed [name]       # all seeders, or one by name
   - `PUT /account/{uid}` — `UserUpdate` (`UserUpdateRequest`; empty `password` keeps old hash)
   - `DELETE /account/{uid}` — `UserDelete`
 - Role slice (`role_handler.go` / `role_service.go` / `role_repository.go` + `query/role_queries.go`) on `"User".roles`, under `/role`:
-  - `POST /role` — `RoleCreate`; `GET /role` — `RoleGetAll`; `GET /role/{id}` — `RoleGetByID`; `PUT /role/{id}` — `RoleUpdate`; `DELETE /role/{id}` — `RoleDelete`
+  - `POST /role` — `RoleCreate`; `GET /role` — `RoleGetList`; `GET /role/{id}` — `RoleGetByID`; `PUT /role/{id}` — `RoleUpdate`; `DELETE /role/{id}` — `RoleDelete`
 
 The `transaction/` prefix seen in engine configs comes from the service base URL path.
 
@@ -51,22 +51,32 @@ User + role tables (Postgres, schema `"User"` — quoted identifier, `user` is r
 
 ```sql
 CREATE TABLE "User".roles (
-    id   INT PRIMARY KEY,
-    name VARCHAR(32) NOT NULL
+    id          INT PRIMARY KEY,
+    name        VARCHAR(32) NOT NULL,
+    dateprocess TIMESTAMP,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by  VARCHAR(64),
+    updated_at  TIMESTAMP,
+    updated_by  VARCHAR(64)
 );
-
 CREATE TABLE "User".users (
-    uid        VARCHAR(16) PRIMARY KEY
+    uid         VARCHAR(16) PRIMARY KEY
                DEFAULT upper(substr(md5(random()::text), 1, 16)),  -- DB-generated uid
-    first_name VARCHAR(64) NOT NULL,
-    last_name  VARCHAR(32),
-    username   VARCHAR(32) NOT NULL UNIQUE,
-    email      VARCHAR(255) NOT NULL UNIQUE,
-    role_id    INT NOT NULL REFERENCES "User".roles (id),
-    password   VARCHAR(64) NOT NULL  -- SHA256 hex digest
+    first_name  VARCHAR(64) NOT NULL,
+    last_name   VARCHAR(32),
+    username    VARCHAR(32) NOT NULL UNIQUE,
+    email       VARCHAR(255) NOT NULL UNIQUE,
+    role_id     INT NOT NULL REFERENCES "User".roles (id),
+    password    VARCHAR(64) NOT NULL, -- SHA256 hex digest
+    dateprocess TIMESTAMP,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by  VARCHAR(64),
+    updated_at  TIMESTAMP,
+    updated_by  VARCHAR(64)
 );
 ```
 
+- `created_at` uses the database default and `created_by` is set on INSERT. `updated_at`, `updated_by`, and `dateprocess` are set on UPDATE; `updated_at` and `updated_by` remain `NULL` until then.
 - JWT helpers in `util/jwt.go` (`GenerateToken`/`ValidateToken`, HS256); claims in `app/model/entity/jwt_entity.go` (`uid` + `username`). Signing key = base64-decoded `secretkey`. `jwt.tokenexp`/`reftokenexp` config values are **hours**.
 - Password hashing: `util/encryptor.go` `HashSHA256` (64-hex). `HashMD5` still exists for legacy reference.
 - Seeded roles: 1=Superadmin, 2=Admin, 3=Staff. Seeded users: `superadmin`/`admin`/`staff` (password `admin123`/`admin123`/`staff123`).

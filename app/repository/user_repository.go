@@ -69,12 +69,55 @@ func (r *userRepository) GetUserByUsername(ctx context.Context, username string)
 		&data.Email,
 		&data.RoleID,
 		&data.Password,
+		&data.DateProcess,
+		&data.CreatedAt,
+		&data.CreatedBy,
+		&data.UpdatedAt,
+		&data.UpdatedBy,
 	)
 	if err != nil {
 		return entity.User{}, fmt.Errorf("repo.GetUserByUsername (Scan): %w", err)
 	}
 
 	return data, nil
+}
+
+func (r *userRepository) GetUserList(ctx context.Context) ([]entity.User, error) {
+	ctx, cancel := context.WithTimeout(ctx, r.timeout)
+	defer cancel()
+
+	var list []entity.User
+	rows, err := r.db.QueryContext(ctx, query.GetUserList)
+	if err != nil {
+		return nil, fmt.Errorf("repo.GetUserList (QueryContext): %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var data entity.User
+		if err := rows.Scan(
+			&data.UID,
+			&data.FirstName,
+			&data.LastName,
+			&data.Username,
+			&data.Email,
+			&data.RoleID,
+			&data.Password,
+			&data.DateProcess,
+			&data.CreatedAt,
+			&data.CreatedBy,
+			&data.UpdatedAt,
+			&data.UpdatedBy,
+		); err != nil {
+			return nil, fmt.Errorf("repo.GetUserList (Scan): %w", err)
+		}
+		list = append(list, data)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("repo.GetUserList (Rows): %w", err)
+	}
+
+	return list, nil
 }
 
 func (r *userRepository) GetUserByUID(ctx context.Context, uid string) (entity.User, error) {
@@ -90,6 +133,11 @@ func (r *userRepository) GetUserByUID(ctx context.Context, uid string) (entity.U
 		&data.Email,
 		&data.RoleID,
 		&data.Password,
+		&data.DateProcess,
+		&data.CreatedAt,
+		&data.CreatedBy,
+		&data.UpdatedAt,
+		&data.UpdatedBy,
 	)
 	if err != nil {
 		return entity.User{}, fmt.Errorf("repo.GetUserByUID (Scan): %w", err)
@@ -110,6 +158,7 @@ func (r *userRepository) InsertUser(ctx context.Context, data entity.User) (stri
 		data.Email,
 		data.RoleID,
 		data.Password,
+		r.serviceName,
 	).Scan(&uid)
 	if err != nil {
 		return "", fmt.Errorf("repo.InsertUser (Scan): %w", err)
@@ -135,6 +184,8 @@ func (r *userRepository) UpdateUserByUID(ctx context.Context, data entity.User) 
 		data.Email,
 		data.RoleID,
 		data.Password,
+		data.DateProcess,
+		r.serviceName,
 		data.UID,
 	)
 	if err != nil {

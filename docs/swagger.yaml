@@ -43,7 +43,14 @@ definitions:
     - password
     - username
     type: object
-  request.RoleRequest:
+  request.RoleCreateRequest:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  request.RoleUpdateRequest:
     properties:
       name:
         type: string
@@ -272,10 +279,10 @@ paths:
       parameters:
       - description: Create Role Request Body
         in: body
-        name: RoleRequest
+        name: RoleCreateRequest
         required: true
         schema:
-          $ref: '#/definitions/request.RoleRequest'
+          $ref: '#/definitions/request.RoleCreateRequest'
       - description: Bearer token
         in: header
         name: Authorization
@@ -357,10 +364,10 @@ paths:
         type: integer
       - description: Update Role Request Body
         in: body
-        name: RoleRequest
+        name: RoleUpdateRequest
         required: true
         schema:
-          $ref: '#/definitions/request.RoleRequest'
+          $ref: '#/definitions/request.RoleUpdateRequest'
       - description: Bearer token
         in: header
         name: Authorization

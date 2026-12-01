@@ -1,27 +1,30 @@
 package query
 
 const InsertRole = `
-INSERT INTO "User".roles (name)
-VALUES ($1)
+INSERT INTO "User".roles (name, created_by)
+VALUES ($1, $2)
 RETURNING id;
 `
 
 const GetRoleByID = `
-SELECT id, name
+SELECT id, name, dateprocess, created_at, created_by, updated_at, updated_by
 FROM "User".roles
 WHERE id = $1;
 `
 
-const GetAllRoles = `
-SELECT id, name
+const GetRolesList = `
+SELECT id, name, dateprocess, created_at, created_by, updated_at, updated_by
 FROM "User".roles
-ORDER BY id;
+ORDER BY dateprocess;
 `
 
 const UpdateRoleByID = `
 UPDATE "User".roles
-SET name = $1
-WHERE id = $2;
+SET name = $1,
+	dateprocess = $2,
+	updated_at = CURRENT_TIMESTAMP,
+	updated_by = $3
+WHERE id = $4;
 `
 
 const DeleteRoleByID = `

@@ -33,6 +33,8 @@ func All() []Migration {
 	return ms
 }
 
+// User dan Roles harus ada dateprocess, created_at, created_by, updated_at, updated_by. semua tabel harus ada itu
+
 const createTrackingTable = `
 CREATE TABLE IF NOT EXISTS schema_migrations (
 	version    VARCHAR(32) NOT NULL,

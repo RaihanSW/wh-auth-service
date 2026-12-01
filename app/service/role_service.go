@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 	"wh-auth-service/app/model/entity"
 	"wh-auth-service/app/model/request"
 	"wh-auth-service/app/repository"
@@ -27,7 +28,7 @@ func NewRoleServiceImpl(
 	}
 }
 
-func (m *roleServiceImpl) RoleCreate(ctx context.Context, req request.RoleRequest) (int, int, error) {
+func (m *roleServiceImpl) RoleCreate(ctx context.Context, req request.RoleCreateRequest) (int, int, error) {
 	id, err := m.roleRepo.InsertRole(ctx, entity.Role{Name: req.Name})
 	if err != nil {
 		return 0, http.StatusInternalServerError, fmt.Errorf("uc.RoleCreate (InsertRole) : %v", err)
@@ -48,17 +49,22 @@ func (m *roleServiceImpl) RoleGetByID(ctx context.Context, id int) (entity.Role,
 	return data, http.StatusOK, nil
 }
 
-func (m *roleServiceImpl) RoleGetAll(ctx context.Context) ([]entity.Role, int, error) {
-	list, err := m.roleRepo.GetAllRoles(ctx)
+func (m *roleServiceImpl) RoleGetList(ctx context.Context) ([]entity.Role, int, error) {
+	list, err := m.roleRepo.GetRolesList(ctx)
 	if err != nil {
-		return nil, http.StatusInternalServerError, fmt.Errorf("uc.RoleGetAll (GetAllRoles) : %v", err)
+		return nil, http.StatusInternalServerError, fmt.Errorf("uc.RoleGetList (GetRolesList) : %v", err)
 	}
 
 	return list, http.StatusOK, nil
 }
 
-func (m *roleServiceImpl) RoleUpdate(ctx context.Context, id int, req request.RoleRequest) (int, error) {
-	resultRows, err := m.roleRepo.UpdateRoleByID(ctx, entity.Role{ID: id, Name: req.Name})
+func (m *roleServiceImpl) RoleUpdate(ctx context.Context, id int, req request.RoleUpdateRequest) (int, error) {
+	dateProcess := time.Now()
+	resultRows, err := m.roleRepo.UpdateRoleByID(ctx, entity.Role{
+		ID:          id,
+		Name:        req.Name,
+		DateProcess: &dateProcess,
+	})
 	if err != nil {
 		return http.StatusInternalServerError, fmt.Errorf("uc.RoleUpdate (UpdateRoleByID) : %v", err)
 	}

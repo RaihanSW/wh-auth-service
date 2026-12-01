@@ -320,11 +320,11 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "description": "Create Role Request Body",
-                        "name": "RoleRequest",
+                        "name": "RoleCreateRequest",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.RoleRequest"
+                            "$ref": "#/definitions/request.RoleCreateRequest"
                         }
                     },
                     {
@@ -409,11 +409,11 @@ const docTemplate = `{
                     },
                     {
                         "description": "Update Role Request Body",
-                        "name": "RoleRequest",
+                        "name": "RoleUpdateRequest",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.RoleRequest"
+                            "$ref": "#/definitions/request.RoleUpdateRequest"
                         }
                     },
                     {
@@ -551,7 +551,18 @@ const docTemplate = `{
                 }
             }
         },
-        "request.RoleRequest": {
+        "request.RoleCreateRequest": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.RoleUpdateRequest": {
             "type": "object",
             "required": [
                 "name"

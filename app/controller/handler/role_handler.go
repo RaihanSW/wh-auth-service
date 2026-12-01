@@ -28,7 +28,7 @@ func NewRoleHandler(roleService service.RoleServiceInterface) RoleHandlerInterfa
 // @Description create role
 // @Tags role
 // @Produce json
-// @Param	RoleRequest body  request.RoleRequest true "Create Role Request Body"
+// @Param	RoleCreateRequest body  request.RoleCreateRequest true "Create Role Request Body"
 // @Param	Authorization	header	string	false "Bearer token"
 // @Success 201 {object}  httpresponse.SetResponse
 // @Failure 400 {object}  httpresponse.SetResponse
@@ -36,7 +36,7 @@ func NewRoleHandler(roleService service.RoleServiceInterface) RoleHandlerInterfa
 func (h *roleHandler) RoleCreate(w http.ResponseWriter, r *http.Request) {
 
 	var resp response.RoleResponse
-	var req request.RoleRequest
+	var req request.RoleCreateRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		httpresponse.ErrorHandler(r.Context(), err, http.StatusBadRequest, &resp.GeneralResponse)
@@ -61,7 +61,7 @@ func (h *roleHandler) RoleCreate(w http.ResponseWriter, r *http.Request) {
 	httpresponse.Response(w, r, resp, status)
 }
 
-// RoleGetAll handles list roles
+// RoleGetList handles list roles
 // @Summary list roles
 // @Description list all roles
 // @Tags role
@@ -69,11 +69,11 @@ func (h *roleHandler) RoleCreate(w http.ResponseWriter, r *http.Request) {
 // @Param	Authorization	header	string	false "Bearer token"
 // @Success 200 {object}  httpresponse.SetResponse
 // @Router /role [get]
-func (h *roleHandler) RoleGetAll(w http.ResponseWriter, r *http.Request) {
+func (h *roleHandler) RoleGetList(w http.ResponseWriter, r *http.Request) {
 
 	var resp response.RoleListResponse
 
-	data, status, err := h.roleService.RoleGetAll(r.Context())
+	data, status, err := h.roleService.RoleGetList(r.Context())
 	if err != nil {
 		httpresponse.ErrorHandler(r.Context(), err, status, &resp.GeneralResponse)
 		httpresponse.Response(w, r, resp, status)
@@ -124,7 +124,7 @@ func (h *roleHandler) RoleGetByID(w http.ResponseWriter, r *http.Request) {
 // @Tags role
 // @Produce json
 // @Param	id	path	int	true "Role ID"
-// @Param	RoleRequest body  request.RoleRequest true "Update Role Request Body"
+// @Param	RoleUpdateRequest body  request.RoleUpdateRequest true "Update Role Request Body"
 // @Param	Authorization	header	string	false "Bearer token"
 // @Success 200 {object}  httpresponse.SetResponse
 // @Failure 400 {object}  httpresponse.SetResponse
@@ -133,7 +133,7 @@ func (h *roleHandler) RoleGetByID(w http.ResponseWriter, r *http.Request) {
 func (h *roleHandler) RoleUpdate(w http.ResponseWriter, r *http.Request) {
 
 	var resp response.RoleResponse
-	var req request.RoleRequest
+	var req request.RoleUpdateRequest
 
 	id, err := strconv.Atoi(chi.URLParam(r, "id"))
 	if err != nil {

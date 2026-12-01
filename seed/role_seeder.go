@@ -21,10 +21,10 @@ func init() {
 
 			for _, r := range roles {
 				_, err := db.ExecContext(ctx, `
-					INSERT INTO "User".roles (id, name)
-					VALUES ($1, $2)
+					INSERT INTO "User".roles (id, name, created_by)
+					VALUES ($1, $2, $3)
 					ON CONFLICT (id) DO NOTHING
-				`, r.id, r.name)
+				`, r.id, r.name, "seeder")
 				if err != nil {
 					return err
 				}

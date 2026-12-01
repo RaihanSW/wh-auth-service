@@ -134,6 +134,31 @@ func (h *authHandler) AuthLogout(w http.ResponseWriter, r *http.Request) {
 // @Description get user by uid
 // @Tags auth
 // @Produce json
+// @Param	Authorization	header	string	false "Bearer token"
+// @Success 200 {object}  httpresponse.SetResponse
+// @Failure 404 {object}  httpresponse.SetResponse
+// @Router /account/{uid} [get]
+func (h *authHandler) UserGetList(w http.ResponseWriter, r *http.Request) {
+
+	var resp response.UserListResponse
+
+	data, status, err := h.authService.UserGetList(r.Context())
+	if err != nil {
+		httpresponse.ErrorHandler(r.Context(), err, status, &resp.GeneralResponse)
+		httpresponse.Response(w, r, resp, status)
+		return
+	}
+
+	resp.IsSuccess = true
+	resp.Data = data
+	httpresponse.Response(w, r, resp, status)
+}
+
+// UserGetByID handles get user by uid
+// @Summary get user by uid
+// @Description get user by uid
+// @Tags auth
+// @Produce json
 // @Param	uid	path	string	true "User UID"
 // @Param	Authorization	header	string	false "Bearer token"
 // @Success 200 {object}  httpresponse.SetResponse

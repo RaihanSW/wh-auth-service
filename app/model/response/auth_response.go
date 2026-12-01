@@ -22,6 +22,11 @@ type UserResponse struct {
 	GeneralResponse
 }
 
+type UserListResponse struct {
+	GeneralResponse
+	Data []entity.User `json:"data,omitempty"`
+}
+
 type UserDataResponse struct {
 	GeneralResponse
 	Data entity.User `json:"data,omitempty"`
