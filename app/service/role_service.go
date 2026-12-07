@@ -34,7 +34,7 @@ func (m *roleServiceImpl) RoleCreate(ctx context.Context, req request.RoleCreate
 		return 0, http.StatusInternalServerError, fmt.Errorf("uc.RoleCreate (InsertRole) : %v", err)
 	}
 
-	return id, http.StatusCreated, nil
+	return id, http.StatusOK, nil
 }
 
 func (m *roleServiceImpl) RoleGetByID(ctx context.Context, id int) (entity.Role, int, error) {

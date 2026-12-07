@@ -31,6 +31,8 @@ go.work.sum
 .devin
 
 application_*
+.postman
+postman/
 # Editor/IDE
 # .idea/
 # .vscode/

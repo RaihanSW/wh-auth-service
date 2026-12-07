@@ -66,7 +66,7 @@ func (m *authServiceImpl) AuthRegister(ctx context.Context, req request.Register
 		return "", http.StatusInternalServerError, fmt.Errorf("uc.AuthRegister (InsertUser) : %v", err)
 	}
 
-	return uid, http.StatusCreated, nil
+	return uid, http.StatusOK, nil
 }
 
 func (m *authServiceImpl) AuthLogin(ctx context.Context, req request.LoginRequest) (entity.User, entity.AccessToken, int, error) {

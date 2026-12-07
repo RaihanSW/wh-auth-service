@@ -108,6 +108,7 @@ func (r *userRepository) GetUserList(ctx context.Context) ([]entity.User, error)
 			&data.CreatedBy,
 			&data.UpdatedAt,
 			&data.UpdatedBy,
+			&data.RolesName,
 		); err != nil {
 			return nil, fmt.Errorf("repo.GetUserList (Scan): %w", err)
 		}

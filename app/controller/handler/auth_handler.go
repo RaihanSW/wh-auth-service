@@ -24,13 +24,13 @@ func NewAuthHandler(authService service.AuthServiceInterface) AuthHandlerInterfa
 
 // AuthRegister handles user registration
 // @Summary register user
-// @Description register user
+// @Description register user and return submitted user data (excluding password) in warehouse.results.data
 // @Tags auth
 // @Produce json
 // @Param	RegisterRequest body  request.RegisterRequest true "Register Request Body"
 // @Param	X-Version	header	string	false "app version"
 // @Param	X-DEVICE-UIID	header	string	false "device uiid"
-// @Success 201 {object}  httpresponse.SetResponse
+// @Success 200 {object}  httpresponse.SetResponse
 // @Failure 400 {object}  httpresponse.SetResponse
 // @Router /account/register [post]
 func (h *authHandler) AuthRegister(w http.ResponseWriter, r *http.Request) {
@@ -59,6 +59,13 @@ func (h *authHandler) AuthRegister(w http.ResponseWriter, r *http.Request) {
 
 	resp.IsSuccess = true
 	resp.UID = uid
+	resp.Data = &request.UserRequestData{
+		FirstName: req.FirstName,
+		LastName:  req.LastName,
+		Username:  req.Username,
+		Email:     req.Email,
+		RoleID:    req.RoleID,
+	}
 	httpresponse.Response(w, r, resp, status)
 }
 
@@ -184,7 +191,7 @@ func (h *authHandler) UserGetByID(w http.ResponseWriter, r *http.Request) {
 
 // UserUpdate handles update user by uid
 // @Summary update user by uid
-// @Description update user by uid
+// @Description update user by uid and return submitted user data (excluding password) in warehouse.results.data
 // @Tags auth
 // @Produce json
 // @Param	uid	path	string	true "User UID"
@@ -221,6 +228,13 @@ func (h *authHandler) UserUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp.IsSuccess = true
+	resp.Data = &request.UserRequestData{
+		FirstName: req.FirstName,
+		LastName:  req.LastName,
+		Username:  req.Username,
+		Email:     req.Email,
+		RoleID:    req.RoleID,
+	}
 	httpresponse.Response(w, r, resp, status)
 }
 

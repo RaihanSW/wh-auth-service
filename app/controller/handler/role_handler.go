@@ -30,7 +30,7 @@ func NewRoleHandler(roleService service.RoleServiceInterface) RoleHandlerInterfa
 // @Produce json
 // @Param	RoleCreateRequest body  request.RoleCreateRequest true "Create Role Request Body"
 // @Param	Authorization	header	string	false "Bearer token"
-// @Success 201 {object}  httpresponse.SetResponse
+// @Success 200 {object}  httpresponse.SetResponse
 // @Failure 400 {object}  httpresponse.SetResponse
 // @Router /role [post]
 func (h *roleHandler) RoleCreate(w http.ResponseWriter, r *http.Request) {

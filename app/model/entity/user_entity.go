@@ -9,6 +9,7 @@ type User struct {
 	Username    string     `json:"username"`
 	Email       string     `json:"email"`
 	RoleID      int        `json:"role_id"`
+	RolesName   *string    `json:"roles_name,omitempty"`
 	Password    string     `json:"-"`
 	DateProcess *time.Time `json:"dateprocess,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`

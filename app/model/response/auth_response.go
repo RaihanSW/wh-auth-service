@@ -1,10 +1,14 @@
 package response
 
-import "wh-auth-service/app/model/entity"
+import (
+	"wh-auth-service/app/model/entity"
+	"wh-auth-service/app/model/request"
+)
 
 type AuthRegisterResponse struct {
 	GeneralResponse
-	UID string `json:"uid,omitempty"`
+	UID  string                   `json:"uid,omitempty"`
+	Data *request.UserRequestData `json:"data,omitempty"`
 }
 
 type AuthLoginResponse struct {
@@ -20,6 +24,7 @@ type AuthLogoutResponse struct {
 
 type UserResponse struct {
 	GeneralResponse
+	Data *request.UserRequestData `json:"data,omitempty"`
 }
 
 type UserListResponse struct {

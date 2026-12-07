@@ -22,3 +22,11 @@ type UserUpdateRequest struct {
 	RoleID    int    `json:"role_id" validate:"required"`
 	Password  string `json:"password"` // optional — only updated when non-empty
 }
+
+type UserRequestData struct {
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Username  string `json:"username"`
+	Email     string `json:"email"`
+	RoleID    int    `json:"role_id"`
+}

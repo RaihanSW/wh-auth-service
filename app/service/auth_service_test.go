@@ -119,8 +119,8 @@ func TestAuthRegister_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected nil error, got %v", err)
 	}
-	if status != http.StatusCreated {
-		t.Fatalf("expected status %d, got %d", http.StatusCreated, status)
+	if status != http.StatusOK {
+		t.Fatalf("expected status %d, got %d", http.StatusOK, status)
 	}
 	if uid != "ABCDEF1234567890" {
 		t.Fatalf("expected uid returned from repo, got %q", uid)
@@ -136,6 +136,9 @@ func TestAuthRegister_Success(t *testing.T) {
 	}
 	if repo.insertedUser.Password != util.HashSHA256("secret123") {
 		t.Fatalf("expected password sha256 hash, got %s", repo.insertedUser.Password)
+	}
+	if repo.insertedUser.DateProcess != nil {
+		t.Fatal("expected DateProcess to be left to the database default")
 	}
 	if len(repo.insertedUser.Password) != 64 {
 		t.Fatalf("expected sha256 hex length 64, got %d", len(repo.insertedUser.Password))
